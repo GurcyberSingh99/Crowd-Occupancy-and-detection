@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: ./backend
+    volumes:
+      - ./backend/app:/app/app
+      - ./weights:/weights   # optional: store model weights persistently
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - DB_NAME=crowd_db
+      - COLLECTION_NAME=snapshots
+      - VIDEO_SOURCE=0  # change to file path or rtsp://... for actual CCTV
+      - MODEL_WEIGHTS=/weights/yolov8n.pt
+      - INFER_INTERVAL=1.0
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:6.0
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+volumes:
+  mongo_data:
