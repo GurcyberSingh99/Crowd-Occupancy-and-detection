@@ -1,0 +1,32 @@
+{
+  "name": "crowd-monitor",
+  "version": "1.0.0",
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@react-navigation/native": "^7.0.0",
+    "@react-navigation/native-stack": "^7.0.0",
+    "expo": "~54.0.0",
+    "expo-camera": "~16.1.0",
+    "expo-file-system": "~18.1.0",
+    "expo-sharing": "~13.1.0",
+    "expo-status-bar": "~2.2.0",
+    "react": "18.3.1",
+    "react-native": "0.77.3",
+    "react-native-chart-kit": "^6.12.0",
+    "react-native-safe-area-context": "~5.4.0",
+    "react-native-screens": "~4.10.0",
+    "react-native-svg": "~15.11.2",
+    "expo-asset": "~11.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.0",
+    "typescript": "~5.8.0"
+  },
+  "private": true
+}
