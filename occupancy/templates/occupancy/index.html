@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Crowd Monitor — Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #0a0c10;
+      --s1: #12141a;
+      --s2: #1a1d25;
+      --s3: #22252f;
+      --s4: #2a2e3a;
+      --bd: #2a2e3a;
+      --tx: #e4e6ed;
+      --tx2: #8b8fa3;
+      --tx3: #555a6e;
+      --ac: #6366f1;
+      --ac2: #818cf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      min-height: 100vh
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    /* ======== NAVBAR ======== */
+    .navbar {
+      background: rgba(18, 20, 26, .85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--bd);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -.3px
+    }
+
+    .nav-brand span {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .nav-link {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tx2);
+      transition: .2s
+    }
+
+    .nav-link:hover {
+      background: var(--s2);
+      color: var(--tx)
+    }
+
+    .nav-link.active {
+      background: var(--ac);
+      color: #fff
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(34, 197, 94, .1);
+      color: var(--green)
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.5s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0)
+      }
+    }
+
+    /* ======== PAGE ======== */
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px
+    }
+
+    /* ======== HERO SECTION ======== */
+    .hero {
+      text-align: center;
+      padding: 36px 0 28px
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: -.5px
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--tx2);
+      max-width: 480px;
+      margin: 0 auto
+    }
+
+    /* ======== GLOBAL STATS ======== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px
+    }
+
+    .stat-card {
+      background: var(--s1);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      transition: .3s
+    }
+
+    .stat-card:hover {
+      border-color: var(--s4);
+      transform: translateY(-1px)
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 2px
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--tx2);
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    /* ======== SEARCH ======== */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 20px
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--tx3);
+      pointer-events: none
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--bd);
+      background: var(--s1);
+      color: var(--tx);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: .2s
+    }
+
+    .search-input:focus {
+      border-color: var(--ac);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .12)
+    }
+
+    .search-input::placeholder {
+      color: var(--tx3)
+    }
+
+    .search-count {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--tx3)
+    }
+
+    /* ======== SECTION HEADER ======== */
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--tx3)
+    }
+
+    /* ======== AREA CARDS ======== */
+    .area-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px
+    }
+
+    .area-card {
+      background: var(--s1);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all .25s
+    }
+
+    .area-card:hover {
+      border-color: var(--ac);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .4)
+    }
+
+    .area-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--ac);
+      transition: .3s
+    }
+
+    .area-card.low::before {
+      background: var(--green)
+    }
+
+    .area-card.moderate::before {
+      background: var(--yellow)
+    }
+
+    .area-card.high::before {
+      background: var(--red)
+    }
+
+    .area-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px
+    }
+
+    .area-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px
+    }
+
+    .area-desc {
+      font-size: 11px;
+      color: var(--tx2);
+      line-height: 1.4
+    }
+
+    .area-source {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .area-source.webcam {
+      background: rgba(6, 182, 212, .12);
+      color: var(--cyan)
+    }
+
+    .area-source.video {
+      background: rgba(236, 72, 153, .12);
+      color: var(--pink)
+    }
+
+    .area-middle {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px
+    }
+
+    .area-count {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .area-level {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .area-level.low {
+      color: var(--green)
+    }
+
+    .area-level.moderate {
+      color: var(--yellow)
+    }
+
+    .area-level.high {
+      color: var(--red)
+    }
+
+    .area-ts {
+      font-size: 10px;
+      color: var(--tx3)
+    }
+
+    /* Capacity mini bar */
+    .area-cap {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--s3);
+      overflow: hidden;
+      margin-bottom: 8px
+    }
+
+    .area-cap-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s, background .5s
+    }
+
+    /* Mini stats row inside card */
+    .area-mini-stats {
+      display: flex;
+      gap: 12px
+    }
+
+    .ams {
+      flex: 1;
+      text-align: center;
+      padding: 6px;
+      background: var(--s2);
+      border-radius: 6px
+    }
+
+    .ams-v {
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    .ams-l {
+      font-size: 9px;
+      color: var(--tx3);
+      text-transform: uppercase
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 14px;
+      text-transform: uppercase;
+      letter-spacing: .3px
+    }
+
+    .tag.low {
+      background: rgba(34, 197, 94, .12);
+      color: var(--green)
+    }
+
+    .tag.moderate {
+      background: rgba(234, 179, 8, .12);
+      color: var(--yellow)
+    }
+
+    .tag.high {
+      background: rgba(239, 68, 68, .12);
+      color: var(--red)
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: var(--tx3);
+      font-size: 14px
+    }
+
+    /* ======== FOOTER INFO ======== */
+    .footer-info {
+      text-align: center;
+      padding: 20px;
+      border-top: 1px solid var(--bd);
+      margin-top: 20px
+    }
+
+    .footer-info p {
+      font-size: 11px;
+      color: var(--tx3)
+    }
+
+    /* ======== QUICK TIPS ======== */
+    .tips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px
+    }
+
+    .tip {
+      background: var(--s1);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 16px;
+      transition: .3s
+    }
+
+    .tip:hover {
+      border-color: var(--s4)
+    }
+
+    .tip-icon {
+      font-size: 20px;
+      margin-bottom: 6px
+    }
+
+    .tip-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .tip-text {
+      font-size: 11px;
+      color: var(--tx2);
+      line-height: 1.5
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">🎯 <span>Crowd Monitor</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">📊 Dashboard</a>
+      <div class="nav-status"><span class="dot"></span> System Active</div>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>Real-Time <em>Crowd Monitoring</em></h1>
+      <p>AI-powered occupancy detection across all monitored areas. Click any area for detailed analytics.</p>
+    </div>
+
+    <!-- GLOBAL STATS -->
+    <div class="stats-row" id="globalStats">
+      <div class="stat-card">
+        <div class="stat-val" id="gTotal" style="color:var(--ac)">--</div>
+        <div class="stat-lbl">Active Areas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="gPeople" style="color:var(--cyan)">--</div>
+        <div class="stat-lbl">Total People Now</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="gHighest">--</div>
+        <div class="stat-lbl">Busiest Area</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="gAvg" style="color:var(--green)">--</div>
+        <div class="stat-lbl">Avg Occupancy</div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search areas by name..."
+        oninput="filterAreas()" />
+      <span class="search-count" id="searchCount"></span>
+    </div>
+
+    <!-- AREAS -->
+    <div class="section-hdr">
+      <span class="section-title">📍 Monitored Areas</span>
+      <span class="section-sub" id="areaCount"></span>
+    </div>
+    <div class="area-grid" id="areaGrid">
+      {% for area in areas %}
+      <a href="/area/{{ area.id }}/" class="area-card" data-area-id="{{ area.id }}" data-name="{{ area.name|lower }}">
+        <div class="area-top">
+          <div>
+            <div class="area-name">{{ area.name }}</div>
+            <div class="area-desc">{{ area.description|default:"Monitoring active" }}</div>
+          </div>
+          <span class="area-source {{ area.source_type }}">
+            {% if area.source_type == 'webcam' %}📷 Live{% else %}🎬 Video{% endif %}
+          </span>
+        </div>
+        <div class="area-middle">
+          <div class="area-count" id="count-{{ area.id }}">--</div>
+          <div>
+            <div class="area-level" id="level-{{ area.id }}">--</div>
+            <div class="area-ts" id="ts-{{ area.id }}">Waiting for data...</div>
+          </div>
+        </div>
+        <div class="area-cap">
+          <div class="area-cap-fill" id="cap-{{ area.id }}" style="width:0%;background:var(--green)"
+            data-max="{{ area.max_capacity }}"></div>
+        </div>
+        <div class="area-mini-stats">
+          <div class="ams">
+            <div class="ams-v" id="avg-{{ area.id }}">--</div>
+            <div class="ams-l">10m Avg</div>
+          </div>
+          <div class="ams">
+            <div class="ams-v" id="peak-{{ area.id }}" style="color:var(--red)">--</div>
+            <div class="ams-l">Peak</div>
+          </div>
+          <div class="ams">
+            <div class="ams-v" id="readings-{{ area.id }}" style="color:var(--cyan)">--</div>
+            <div class="ams-l">Readings</div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="no-results" id="noResults" style="display:none">No areas match your search.</div>
+
+    <!-- QUICK INFO TIPS -->
+    <div class="tips">
+      <div class="tip">
+        <div class="tip-icon">🟢</div>
+        <div class="tip-title">Low Occupancy</div>
+        <div class="tip-text">Area is well within capacity. Green status indicates safe and comfortable levels.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🟡</div>
+        <div class="tip-title">Moderate Occupancy</div>
+        <div class="tip-text">Getting busy. Yellow alert means the area is approaching its typical threshold.</div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔴</div>
+        <div class="tip-title">High Occupancy</div>
+        <div class="tip-text">Above threshold! Red status indicates crowd control measures may be needed.</div>
+      </div>
+    </div>
+
+    <div class="footer-info">
+      <p>Powered by YOLOv8 AI Detection · Data refreshes every second · Click an area for full analytics</p>
+    </div>
+  </div>
+
+  {{ areas_json|safe }}
+  <script>
+    const _areas = JSON.parse(document.getElementById('areas-data').textContent);
+    const AREA_IDS = _areas.map(a => a.id);
+    const AREA_CAPS = {};
+    _areas.forEach(a => { AREA_CAPS[a.id] = a.max_capacity; });
+
+    // Search filter
+    function filterAreas() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.area-card');
+      let visible = 0;
+      cards.forEach(c => {
+        const name = c.dataset.name;
+        const show = !q || name.includes(q);
+        c.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.getElementById('noResults').style.display = visible === 0 ? '' : 'none';
+      document.getElementById('searchCount').textContent = q ? visible + ' found' : '';
+    }
+
+    // Update area card
+    function updateCard(id, data) {
+      if (!data || !data.timestamp) return;
+      const count = data.people_count;
+      const lvl = data.occupancy_level.toLowerCase();
+      const ts = new Date(data.timestamp);
+
+      const el = (s) => document.getElementById(s);
+      el('count-' + id).textContent = count;
+      el('level-' + id).textContent = data.occupancy_level;
+      el('level-' + id).className = 'area-level ' + lvl;
+      el('ts-' + id).textContent = 'Updated ' + ts.toLocaleTimeString();
+
+      const card = document.querySelector(`[data-area-id="${id}"]`);
+      if (card) { card.classList.remove('low', 'moderate', 'high'); card.classList.add(lvl); }
+
+      // Capacity bar
+      const max = AREA_CAPS[id] || 50;
+      const pct = Math.min(Math.round((count / max) * 100), 100);
+      const capEl = el('cap-' + id);
+      if (capEl) {
+        capEl.style.width = pct + '%';
+        capEl.style.background = pct < 40 ? 'var(--green)' : pct < 70 ? 'var(--yellow)' : 'var(--red)';
+      }
+    }
+
+    // Global stats
+    function updateGlobal(allData) {
+      let totalPeople = 0, count = 0, busiest = '', busiestCount = 0;
+      for (const [id, data] of Object.entries(allData)) {
+        if (data && data.people_count !== undefined) {
+          count++;
+          totalPeople += data.people_count;
+          if (data.people_count > busiestCount) {
+            busiestCount = data.people_count;
+            busiest = data.area_name || 'Area ' + id;
+          }
+        }
+      }
+      document.getElementById('gTotal').textContent = AREA_IDS.length;
+      document.getElementById('gPeople').textContent = totalPeople;
+      document.getElementById('gHighest').textContent = busiest || '--';
+      document.getElementById('gHighest').style.color = busiestCount > 12 ? 'var(--red)' : busiestCount > 5 ? 'var(--yellow)' : 'var(--green)';
+      document.getElementById('gAvg').textContent = count > 0 ? Math.round(totalPeople / count) : '--';
+      document.getElementById('areaCount').textContent = AREA_IDS.length + ' area' + (AREA_IDS.length !== 1 ? 's' : '') + ' active';
+    }
+
+    // Load daily stats for each area
+    async function loadAreaStats(id) {
+      try {
+        const r = await fetch(`/api/daily-stats/${id}/`);
+        const d = await r.json();
+        const el = (s) => document.getElementById(s);
+        el('avg-' + id).textContent = d.avg || '--';
+        el('peak-' + id).textContent = d.max || '--';
+        el('readings-' + id).textContent = d.total_readings || '--';
+      } catch (e) { }
+    }
+
+    // Poll all areas
+    const latestData = {};
+    async function pollAll() {
+      for (const id of AREA_IDS) {
+        try {
+          const r = await fetch(`/api/latest/${id}/`);
+          const d = await r.json();
+          if (d.people_count !== undefined) {
+            latestData[id] = d;
+            updateCard(id, d);
+          }
+        } catch (e) { }
+      }
+      updateGlobal(latestData);
+    }
+
+    window.addEventListener('load', () => {
+      pollAll();
+      setInterval(pollAll, 2000);
+      AREA_IDS.forEach(id => loadAreaStats(id));
+      setInterval(() => AREA_IDS.forEach(id => loadAreaStats(id)), 60000);
+    });
+  </script>
+</body>
+
+</html>

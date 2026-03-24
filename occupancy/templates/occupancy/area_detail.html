@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>{{ area.name }} — Crowd Monitor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #0a0c10;
+            --s1: #12141a;
+            --s2: #1a1d25;
+            --s3: #22252f;
+            --s4: #2a2e3a;
+            --bd: #2a2e3a;
+            --tx: #e4e6ed;
+            --tx2: #8b8fa3;
+            --tx3: #555a6e;
+            --ac: #6366f1;
+            --ac2: #818cf8;
+            --green: #22c55e;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --cyan: #06b6d4
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--tx);
+            min-height: 100vh
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        .navbar {
+            background: rgba(18, 20, 26, .85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--bd);
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            position: sticky;
+            top: 0;
+            z-index: 100
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -.3px
+        }
+
+        .nav-brand span {
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            align-items: center
+        }
+
+        .nav-link {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--tx2);
+            transition: .2s
+        }
+
+        .nav-link:hover {
+            background: var(--s2);
+            color: var(--tx)
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(34, 197, 94, .1);
+            color: var(--green)
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.5s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, .4)
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0)
+            }
+        }
+
+        .page {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 24px 20px
+        }
+
+        .card {
+            background: var(--s1);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 20px;
+            transition: .3s
+        }
+
+        .lbl {
+            font-size: 11px;
+            color: var(--tx2);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--bd);
+            background: var(--s2);
+            color: var(--tx2);
+            cursor: pointer;
+            transition: .2s;
+            text-decoration: none
+        }
+
+        .btn:hover {
+            background: var(--s3);
+            color: var(--tx)
+        }
+
+        .tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 14px;
+            text-transform: uppercase;
+            letter-spacing: .3px
+        }
+
+        .tag.low {
+            background: rgba(34, 197, 94, .12);
+            color: var(--green)
+        }
+
+        .tag.moderate {
+            background: rgba(234, 179, 8, .12);
+            color: var(--yellow)
+        }
+
+        .tag.high {
+            background: rgba(239, 68, 68, .12);
+            color: var(--red)
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px
+        }
+
+        .back-link {
+            font-size: 13px;
+            color: var(--tx2);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: .2s
+        }
+
+        .back-link:hover {
+            color: var(--tx)
+        }
+
+        .stat-card {
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--ac);
+            transition: .3s
+        }
+
+        .stat-card.low::before {
+            background: var(--green)
+        }
+
+        .stat-card.low {
+            border-color: rgba(34, 197, 94, .25)
+        }
+
+        .stat-card.moderate::before {
+            background: var(--yellow)
+        }
+
+        .stat-card.moderate {
+            border-color: rgba(234, 179, 8, .25)
+        }
+
+        .stat-card.high::before {
+            background: var(--red)
+        }
+
+        .stat-card.high {
+            border-color: rgba(239, 68, 68, .25)
+        }
+
+        .big-num {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px
+        }
+
+        .level-text {
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px
+        }
+
+        .level-text.low {
+            color: var(--green)
+        }
+
+        .level-text.moderate {
+            color: var(--yellow)
+        }
+
+        .level-text.high {
+            color: var(--red)
+        }
+
+        .cap-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--s3);
+            overflow: hidden;
+            margin-top: 14px
+        }
+
+        .cap-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .5s, background .5s
+        }
+
+        .cap-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--tx2);
+            margin-top: 4px
+        }
+
+        .alert-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: slideIn .3s
+        }
+
+        .alert-banner.danger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, .12);
+            border: 1px solid rgba(239, 68, 68, .3);
+            color: var(--red)
+        }
+
+        .alert-banner.warning {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(234, 179, 8, .12);
+            border: 1px solid rgba(234, 179, 8, .3);
+            color: var(--yellow)
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-top: 6px
+        }
+
+        .trend.up {
+            background: rgba(239, 68, 68, .12);
+            color: var(--red)
+        }
+
+        .trend.down {
+            background: rgba(34, 197, 94, .12);
+            color: var(--green)
+        }
+
+        .trend.stable {
+            background: rgba(139, 143, 163, .12);
+            color: var(--tx2)
+        }
+
+        .tabs {
+            display: flex;
+            gap: 3px;
+            background: var(--s1);
+            border-radius: 10px;
+            padding: 3px;
+            border: 1px solid var(--bd);
+            margin-bottom: 10px;
+            margin-top: 16px
+        }
+
+        .tab {
+            flex: 1;
+            padding: 9px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--tx2);
+            border: none;
+            transition: .2s
+        }
+
+        .tab:hover {
+            color: var(--tx)
+        }
+
+        .tab.active {
+            background: var(--ac);
+            color: #fff
+        }
+
+        .panel {
+            background: var(--s1);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 20px;
+            display: none
+        }
+
+        .panel.active {
+            display: block
+        }
+
+        .panel h3 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--tx2)
+        }
+
+        .slot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 9px;
+            background: var(--s2);
+            margin-bottom: 6px;
+            border-left: 3px solid var(--bd)
+        }
+
+        .slot.low {
+            border-left-color: var(--green)
+        }
+
+        .slot.moderate {
+            border-left-color: var(--yellow)
+        }
+
+        .slot.high {
+            border-left-color: var(--red)
+        }
+
+        .slot .time {
+            font-size: 12px;
+            color: var(--tx2);
+            min-width: 90px
+        }
+
+        .slot .cnt {
+            font-size: 17px;
+            font-weight: 700
+        }
+
+        .slot.empty {
+            opacity: .35
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 220px
+        }
+
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .daily-item {
+            background: var(--s2);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center
+        }
+
+        .daily-item .dv {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 2px
+        }
+
+        .daily-item .dl {
+            font-size: 10px;
+            color: var(--tx2)
+        }
+
+        .webcam-wrap {
+            margin-bottom: 14px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--bd)
+        }
+
+        .webcam-wrap video {
+            width: 100%;
+            display: block;
+            border-radius: 14px
+        }
+
+        .webcam-wrap canvas {
+            display: none
+        }
+
+        .cam-status {
+            padding: 12px 16px;
+            font-size: 12px;
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .cam-status .blink {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red);
+            animation: pulse 1s infinite
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🎯 <span>Crowd Monitor</span></a>
+        <div class="nav-links">
+            <a href="/" class="nav-link">📊 Dashboard</a>
+            <div class="nav-status"><span class="dot"></span> Live</div>
+        </div>
+    </nav>
+    <div class="page">
+        <div class="detail-header">
+            <div>
+                <a href="/" class="back-link">← Back to Dashboard</a>
+                <h2 style="font-size:20px;font-weight:700;margin-top:6px" id="areaTitle"></h2>
+                <p style="font-size:12px;color:var(--tx2)" id="areaSubtitle"></p>
+            </div>
+            <a id="exportLink" href="#" class="btn">⬇ Export CSV</a>
+        </div>
+        <div id="alertBanner" class="alert-banner"></div>
+        <div id="webcamSection" class="webcam-wrap" style="display:none">
+            <div class="cam-status"><span class="blink"></span> <span id="camStatus">Requesting camera access...</span>
+            </div>
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="webcamCanvas"></canvas>
+        </div>
+        <div class="grid2">
+            <div class="card stat-card" id="mainCard" style="padding:28px;text-align:center">
+                <div class="lbl">People Detected Now</div>
+                <div class="big-num" id="count">--</div>
+                <div class="level-text" id="level">--</div>
+                <div id="trendBadge" class="trend stable">— Stable</div>
+                <div class="cap-bar">
+                    <div class="cap-fill" id="capFill" style="width:0%"></div>
+                </div>
+                <div class="cap-label"><span>0</span><span id="capPct">0%</span><span id="capMaxLabel"></span>
+                </div>
+                <div style="font-size:10px;color:var(--tx3);margin-top:10px" id="timeLabel"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+                <div class="card" style="flex:1;padding:16px">
+                    <div class="lbl">10 Min Average</div>
+                    <div style="font-size:22px;font-weight:700" id="avgVal">--</div>
+                </div>
+                <div class="card" style="flex:1;padding:16px">
+                    <div class="lbl">Today's Peak</div>
+                    <div style="font-size:22px;font-weight:700;color:var(--red)" id="peakVal">--</div>
+                    <div style="font-size:10px;color:var(--tx2)" id="peakHour">--</div>
+                </div>
+                <div class="card" style="flex:1;padding:16px">
+                    <div class="lbl">Total Readings</div>
+                    <div style="font-size:22px;font-weight:700;color:var(--cyan)" id="readingsVal">--</div>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="margin-bottom:12px">
+            <div class="lbl">📅 Today's Summary</div>
+            <div class="daily-grid">
+                <div class="daily-item">
+                    <div class="dv" id="dMin" style="color:var(--green)">--</div>
+                    <div class="dl">Min</div>
+                </div>
+                <div class="daily-item">
+                    <div class="dv" id="dAvg" style="color:var(--cyan)">--</div>
+                    <div class="dl">Avg</div>
+                </div>
+                <div class="daily-item">
+                    <div class="dv" id="dMax" style="color:var(--red)">--</div>
+                    <div class="dl">Max</div>
+                </div>
+            </div>
+        </div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('graph')">📈 Trend Graph</button>
+            <button class="tab" onclick="switchTab('history')">📊 History</button>
+        </div>
+        <div class="panel active" id="graphPanel">
+            <h3>People Count — Last 1 Hour</h3>
+            <div class="chart-wrap"><canvas id="chart"></canvas></div>
+        </div>
+        <div class="panel" id="historyPanel">
+            <h3>Average Occupancy — 10 Min Intervals</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    {{ area_json|safe }}
+    <script>
+        const _d = JSON.parse(document.getElementById('area-data').textContent);
+        const AREA_ID = _d.id, MAX_CAP = _d.max_capacity, THRESH = _d.threshold_high;
+        document.getElementById('areaTitle').textContent = _d.name;
+        document.getElementById('areaSubtitle').textContent = _d.description + ' · ' + (_d.source_type === 'webcam' ? '📷 Webcam' : '🎬 Video') + ' · Capacity: ' + _d.max_capacity;
+        document.getElementById('exportLink').href = '/api/export-csv/' + _d.id + '/';
+        document.getElementById('capMaxLabel').textContent = _d.max_capacity;
+        let lastTs = null, prevCount = null, recentCounts = [];
+        const ctx = document.getElementById('chart').getContext('2d');
+        const grd = ctx.createLinearGradient(0, 0, 0, 220);
+        grd.addColorStop(0, 'rgba(99,102,241,.3)'); grd.addColorStop(1, 'rgba(99,102,241,0)');
+        const chart = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [{ label: 'Avg', data: [], borderColor: '#6366f1', backgroundColor: grd, borderWidth: 2.5, pointBackgroundColor: '#6366f1', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4, tension: .35, fill: true }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1f2330', titleColor: '#e4e6ed', bodyColor: '#e4e6ed', borderColor: '#2a2e3a', borderWidth: 1, padding: 8, cornerRadius: 8 } }, scales: { x: { ticks: { color: '#8b8fa3', font: { size: 10 } }, grid: { color: 'rgba(42,46,58,.5)' } }, y: { beginAtZero: true, ticks: { color: '#8b8fa3', font: { size: 10 }, stepSize: 5 }, grid: { color: 'rgba(42,46,58,.5)' } } } } });
+        function switchTab(t) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('.panel').forEach(e => e.classList.remove('active')); if (t === 'graph') { document.querySelector('.tab:nth-child(1)').classList.add('active'); document.getElementById('graphPanel').classList.add('active'); } else { document.querySelector('.tab:nth-child(2)').classList.add('active'); document.getElementById('historyPanel').classList.add('active'); } loadHistory(); }
+        function updateUI(d) {
+            if (!d || !d.timestamp) return; if (d.timestamp === lastTs) return; lastTs = d.timestamp;
+            const c = d.people_count, ts = new Date(d.timestamp), lvl = d.occupancy_level.toLowerCase();
+            document.getElementById('count').textContent = c;
+            document.getElementById('level').textContent = d.occupancy_level;
+            document.getElementById('level').className = 'level-text ' + lvl;
+            document.getElementById('mainCard').className = 'card stat-card ' + lvl;
+            document.getElementById('timeLabel').textContent = 'Updated ' + ts.toLocaleTimeString();
+            if (prevCount !== null) { const diff = c - prevCount; const tb = document.getElementById('trendBadge'); if (diff > 2) { tb.className = 'trend up'; tb.textContent = '▲ Rising (+' + diff + ')'; } else if (diff < -2) { tb.className = 'trend down'; tb.textContent = '▼ Falling (' + diff + ')'; } else { tb.className = 'trend stable'; tb.textContent = '— Stable'; } }
+            prevCount = c;
+            const pct = Math.min(Math.round((c / MAX_CAP) * 100), 100);
+            document.getElementById('capFill').style.width = pct + '%'; document.getElementById('capPct').textContent = pct + '%';
+            document.getElementById('capFill').style.background = pct < 40 ? 'var(--green)' : pct < 70 ? 'var(--yellow)' : 'var(--red)';
+            const ab = document.getElementById('alertBanner');
+            if (c >= THRESH) { ab.className = 'alert-banner danger'; ab.innerHTML = '⚠️ ALERT — Count (' + c + ') exceeds threshold (' + THRESH + ')!'; }
+            else if (c >= THRESH * .7) { ab.className = 'alert-banner warning'; ab.innerHTML = '⚡ Approaching threshold (' + c + '/' + THRESH + ')'; }
+            else { ab.className = 'alert-banner'; ab.style.display = 'none'; }
+            recentCounts.push(c); if (recentCounts.length > 600) recentCounts.shift();
+            document.getElementById('avgVal').textContent = Math.round(recentCounts.reduce((a, b) => a + b, 0) / recentCounts.length);
+        }
+        async function loadHistory() { try { const r = await fetch('/api/history/' + AREA_ID + '/'); const s = await r.json(); const rev = [...s].reverse(); chart.data.labels = rev.map(x => x.minutes_ago + ' min'); chart.data.datasets[0].data = rev.map(x => x.avg_people || 0); chart.update(); const hl = document.getElementById('historyList'); hl.innerHTML = ''; s.forEach(x => { const d = document.createElement('div'); const l = x.occupancy_level ? x.occupancy_level.toLowerCase() : ''; if (x.avg_people === null) { d.className = 'slot empty'; d.innerHTML = '<span class="time">' + x.minutes_ago + ' min ago</span><span style="color:var(--tx2)">No data</span><span></span>'; } else { d.className = 'slot ' + l; d.innerHTML = '<span class="time">' + x.minutes_ago + ' min ago</span><span class="cnt">' + x.avg_people + '</span><span class="tag ' + l + '">' + x.occupancy_level + '</span>'; } hl.appendChild(d); }); } catch (e) { } }
+        async function loadDaily() { try { const r = await fetch('/api/daily-stats/' + AREA_ID + '/'); const d = await r.json(); document.getElementById('dMin').textContent = d.min; document.getElementById('dAvg').textContent = d.avg; document.getElementById('dMax').textContent = d.max; document.getElementById('peakVal').textContent = d.max; document.getElementById('peakHour').textContent = 'Busiest: ' + d.busiest_hour; document.getElementById('readingsVal').textContent = d.total_readings; } catch (e) { } }
+        async function poll() { try { const r = await fetch('/api/latest/' + AREA_ID + '/'); updateUI(await r.json()); } catch (e) { } }
+        async function startWebcam() {
+            var section = document.getElementById('webcamSection');
+            section.style.display = '';
+            try {
+                var stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                var video = document.getElementById('webcamVideo');
+                video.srcObject = stream;
+                document.getElementById('camStatus').textContent = 'Camera active — sending frames for detection';
+                var canvas = document.getElementById('webcamCanvas');
+                canvas.width = 640; canvas.height = 480;
+                var ctx2 = canvas.getContext('2d');
+                var sending = false;
+                setInterval(async function () {
+                    if (sending) return;
+                    sending = true;
+                    try {
+                        ctx2.drawImage(video, 0, 0, 640, 480);
+                        var dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                        var resp = await fetch('/api/process-frame/' + AREA_ID + '/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ frame: dataUrl })
+                        });
+                        var result = await resp.json();
+                        if (result.people_count !== undefined) updateUI(result);
+                    } catch (e) { console.error('Frame send error:', e); }
+                    sending = false;
+                }, 1500);
+            } catch (e) {
+                document.getElementById('camStatus').textContent = 'Camera access denied or unavailable: ' + e.message;
+                console.error('Webcam error:', e);
+            }
+        }
+        window.addEventListener('load', function () {
+            if (_d.source_type === 'webcam') { startWebcam(); }
+            poll(); setInterval(poll, 1000); loadHistory(); loadDaily(); setInterval(loadHistory, 30000); setInterval(loadDaily, 60000);
+        });
+    </script>
+</body>
+
+</html>
